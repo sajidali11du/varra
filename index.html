@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>প্রশ্নপত্র ও উত্তরপত্র ফরম্যাটার — ঢাবি বৃত্তিপ্রাপ্তের ব্যাচ</title>
+<style>
+  :root{
+    --paper:#f3f2ee;
+    --ink:#1c1b18;
+    --ink-soft:#55504a;
+    --line:#cfccc2;
+    --red:#9c2b25;
+    --red-soft:#c8534a;
+    --panel:#ffffff;
+    --ok:#2f6b4f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--paper);
+    background-image:radial-gradient(circle, rgba(28,27,24,0.06) 1px, transparent 1px);
+    background-size:14px 14px;
+    color:var(--ink);
+    font-family:'Hind Siliguri','Noto Sans Bengali',-apple-system,'Segoe UI',sans-serif;
+    line-height:1.5;
+    padding:0 0 60px;
+  }
+  .topbar{
+    background:var(--ink);
+    color:#fff;
+    padding:18px 24px;
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    border-bottom:4px solid var(--red);
+  }
+  .topbar h1{font-family:Georgia,'Times New Roman',serif;font-size:22px;margin:0;letter-spacing:0.3px;}
+  .topbar span{font-size:12.5px;color:#d8d4c8;}
+  .wrap{max-width:880px;margin:28px auto;padding:0 18px;}
+  .step{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px;margin-bottom:18px;position:relative;}
+  .step-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .step-num{width:26px;height:26px;border:2px solid var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--red);flex-shrink:0;}
+  .step-num.done{background:var(--red);color:#fff;}
+  .step h2{font-family:Georgia,'Times New Roman',serif;font-size:17px;margin:0;}
+  .step .hint{font-size:12.5px;color:var(--ink-soft);margin:2px 0 14px;}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--ink-soft);}
+  input[type=text],input[type=number],input[type=password],select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:4px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--red-soft);outline-offset:1px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  .field{margin-bottom:12px;}
+  .radio-row{display:flex;gap:18px;margin-top:4px;flex-wrap:wrap;}
+  .radio-row label{display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px;color:var(--ink);cursor:pointer;}
+  .radio-row input{width:auto;accent-color:var(--red);}
+  details{margin-top:10px;}
+  summary{cursor:pointer;font-size:13px;color:var(--red);font-weight:600;}
+  .drop{border:2px dashed var(--line);border-radius:6px;padding:28px 16px;text-align:center;color:var(--ink-soft);font-size:13.5px;cursor:pointer;transition:border-color .15s,background .15s;}
+  .drop.drag{border-color:var(--red);background:#fbf3f2;}
+  .drop strong{color:var(--ink);}
+  #fileInput{display:none;}
+  .thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .thumb{width:96px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:4px;position:relative;}
+  .thumb img{width:100%;height:78px;object-fit:cover;border-radius:2px;display:block;}
+  .thumb .order{font-size:10.5px;text-align:center;color:var(--ink-soft);margin-top:3px;}
+  .thumb .ctrl{display:flex;justify-content:space-between;margin-top:2px;}
+  .thumb button{border:none;background:none;cursor:pointer;font-size:12px;color:var(--ink-soft);padding:1px 4px;}
+  .thumb button:hover{color:var(--red);}
+
+  /* Question type selector */
+  .qtype-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  .qtype-btn{border:2px solid var(--line);border-radius:6px;padding:12px 10px;cursor:pointer;text-align:center;font-size:13px;font-weight:600;color:var(--ink-soft);background:#fff;transition:all .15s;font-family:inherit;}
+  .qtype-btn:hover{border-color:var(--red-soft);color:var(--red);}
+  .qtype-btn.selected{border-color:var(--red);background:#fdf0ef;color:var(--red);}
+  .qtype-btn .qtype-icon{font-size:22px;display:block;margin-bottom:4px;}
+  .qtype-btn .qtype-sub{font-size:11px;color:var(--ink-soft);font-weight:400;margin-top:2px;}
+
+  .gen-btn{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:5px;font-size:16px;font-weight:700;letter-spacing:0.3px;cursor:pointer;font-family:inherit;}
+  .gen-btn:disabled{background:#b9b4a9;cursor:not-allowed;}
+  .gen-btn:hover:not(:disabled){background:var(--red-soft);}
+
+  /* Merge button */
+  .merge-btn{width:100%;padding:12px;background:#2f6b4f;color:#fff;border:none;border-radius:5px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px;display:none;}
+  .merge-btn:hover{background:#245c43;}
+  .merge-status{font-size:12px;color:var(--ok);margin-top:6px;display:none;}
+
+  .status{margin-top:12px;font-size:13.5px;color:var(--ink-soft);display:none;}
+  .status.show{display:block;}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .error-box{background:#fbeceb;border:1px solid var(--red-soft);color:#7a201b;padding:12px 14px;border-radius:5px;font-size:13px;margin-top:12px;white-space:pre-wrap;display:none;}
+  .error-box.show{display:block;}
+  .warn-box{background:#fff7e6;border:1px solid #e0bb55;color:#7a5b00;padding:10px 14px;border-radius:5px;font-size:13px;margin-top:12px;display:none;}
+  .warn-box.show{display:block;}
+
+  /* Saved sessions panel */
+  .saved-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f9f8f5;border:1px solid var(--line);border-radius:5px;margin-bottom:6px;font-size:13px;}
+  .saved-row .saved-type{font-weight:700;min-width:80px;color:var(--red);}
+  .saved-row .saved-info{flex:1;color:var(--ink-soft);font-size:12px;}
+  .saved-row button{padding:4px 10px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;font-size:12px;font-family:inherit;}
+  .saved-row button:hover{border-color:var(--red);color:var(--red);}
+
+  .output-tabs{display:flex;gap:6px;margin-bottom:10px;}
+  .output-tabs button{padding:7px 14px;border:1px solid var(--line);background:#fff;border-radius:4px 4px 0 0;cursor:pointer;font-size:13px;font-family:inherit;color:var(--ink-soft);}
+  .output-tabs button.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .output-actions{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .output-actions button{padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:4px;cursor:pointer;font-size:13px;font-family:inherit;color:var(--ink);}
+  .output-actions button:hover{border-color:var(--red);color:var(--red);}
+  #previewFrame{width:100%;height:640px;border:1px solid var(--line);border-radius:4px;background:#fff;}
+  #codeArea{width:100%;height:640px;font-family:'SFMono-Regular',Consolas,monospace;font-size:12px;white-space:pre;}
+  .hidden{display:none;}
+  .footnote{font-size:12px;color:var(--ink-soft);text-align:center;margin-top:18px;}
+
+  /* Main Tabs */
+  .main-tabs{display:flex;background:#fff;border-bottom:1px solid var(--line);padding:0 24px;}
+  .main-tabs button{background:none;border:none;padding:14px 20px;font-size:14px;font-weight:700;color:var(--ink-soft);cursor:pointer;border-bottom:3px solid transparent;font-family:inherit;}
+  .main-tabs button:hover{color:var(--red);}
+  .main-tabs button.active{color:var(--red);border-bottom-color:var(--red);}
+
+  /* Question Bank */
+  .bank-list{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .bank-item{background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px;cursor:pointer;transition:all 0.15s;}
+  .bank-item:hover{border-color:var(--red-soft);box-shadow:0 2px 8px rgba(0,0,0,0.05);}
+  .bank-item-title{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px;}
+  .bank-item-meta{font-size:12px;color:var(--ink-soft);display:flex;gap:12px;}
+  
+  .q-picker-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:none;z-index:100;}
+  .q-picker-modal{position:absolute;top:40px;left:50%;transform:translateX(-50%);background:#fff;width:800px;max-height:calc(100vh - 80px);border-radius:8px;display:flex;flex-direction:column;}
+  .q-picker-header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;}
+  .q-picker-header h3{margin:0;font-size:16px;}
+  .q-picker-body{padding:20px;overflow-y:auto;flex:1;}
+  .q-picker-footer{padding:16px 20px;border-top:1px solid var(--line);text-align:right;}
+  .q-block-wrap{border:1px solid var(--line);border-radius:6px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+  .q-block-wrap:hover{background:#fafafa;}
+  .q-block-wrap input[type="checkbox"]{width:18px;height:18px;accent-color:var(--red);margin-top:2px;cursor:pointer;}
+  .q-block-content{flex:1;font-size:13px;pointer-events:none;}
+  
+  .custom-pool{background:#f9f8f5;border:1px solid var(--line);border-radius:6px;padding:14px;margin-top:18px;}
+  .pool-item{background:#fff;border:1px solid var(--line);padding:10px;border-radius:4px;margin-bottom:6px;font-size:13px;position:relative;}
+  .pool-item button{position:absolute;top:8px;right:8px;color:var(--red);background:none;border:none;cursor:pointer;font-weight:bold;}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>প্রশ্নপত্র ও উত্তরপত্র ফরম্যাটার</h1>
+  <span>ঢাবি বৃত্তিপ্রাপ্তের ব্যাচ — ছবি দিলেই A4 প্রশ্নপত্র তৈরি হবে · Firebase-এ সেভ হবে</span>
+</div>
+
+<div class="main-tabs">
+  <button class="active" id="tabCreate" onclick="switchMainTab('create')">✍️ নতুন প্রশ্নপত্র তৈরি</button>
+  <button id="tabBank" onclick="switchMainTab('bank')">📚 প্রশ্ন ব্যাংক ও পুরনো এক্সাম</button>
+</div>
+
+<div id="viewCreate">
+<div class="wrap">
+
+  <!-- STEP 1: QUESTION TYPE -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">১</div>
+      <h2>কোন ধরনের প্রশ্ন বের করবে?</h2>
+    </div>
+    <div class="hint">প্রতিটি ধরন আলাদাভাবে জেনারেট করো। পরে "সবকিছু একত্রিত" বাটন দিয়ে একটি ফাইলে মার্জ করো — কোনো AI কল লাগবে না, টোকেন খরচ নেই।</div>
+    <div class="qtype-grid">
+      <button class="qtype-btn selected" onclick="selectQType('mcq',this)" id="qbtn-mcq">
+        <span class="qtype-icon">📝</span>
+        বহুনির্বাচনি (MCQ)
+        <div class="qtype-sub">একটি প্রশ্ন + ক/খ/গ/ঘ অপশন</div>
+      </button>
+      <button class="qtype-btn" onclick="selectQType('short',this)" id="qbtn-short">
+        <span class="qtype-icon">✏️</span>
+        সংক্ষিপ্ত প্রশ্ন
+        <div class="qtype-sub">ছোট প্রশ্ন, কোনো সাব-পার্ট নেই</div>
+      </button>
+      <button class="qtype-btn" onclick="selectQType('creative',this)" id="qbtn-creative">
+        <span class="qtype-icon">📖</span>
+        সৃজনশীল প্রশ্ন
+        <div class="qtype-sub">উদ্দীপক + ক, খ, গ, ঘ সাব-পার্ট</div>
+      </button>
+      <button class="qtype-btn" onclick="selectQType('all',this)" id="qbtn-all">
+        <span class="qtype-icon">📄</span>
+        সবকিছু একসাথে
+        <div class="qtype-sub">AI সব ধরন নিজে বেছে নেবে</div>
+      </button>
+    </div>
+
+    <div style="margin-top:16px;">
+      <label>প্রশ্ন বাছাইয়ের শর্ত (ঐচ্ছিক)</label>
+      <textarea id="fAiInst" rows="2" placeholder="যেমন: ৩, ৫, ৭ নং প্রশ্নগুলো নাও অথবা যেকোনো ৫টি প্রশ্ন নাও"></textarea>
+    </div>
+
+    <!-- Output type: question / answer / both -->
+    <div style="margin-top:16px;">
+      <label style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;display:block;">কী তৈরি করবে?</label>
+      <div class="radio-row">
+        <label><input type="radio" name="outputMode" value="question" checked> 📄 শুধু প্রশ্নপত্র</label>
+        <label><input type="radio" name="outputMode" value="answer"> ✅ শুধু উত্তরপত্র</label>
+        <label><input type="radio" name="outputMode" value="both"> 📄✅ প্রশ্নপত্র + উত্তরপত্র</label>
+      </div>
+    </div>
+
+    <details style="margin-top:16px;">
+      <summary>Advanced Settings (Model / Max Tokens / Temperature)</summary>
+      <div class="grid3" style="margin-top:12px;">
+        <div class="field">
+          <label>Vision Model ID</label>
+          <input type="text" id="modelId" value="google/gemini-2.5-flash" placeholder="google/gemini-2.5-flash">
+        </div>
+        <div class="field">
+          <label>Max Tokens</label>
+          <input type="number" id="maxTokens" value="8000" min="1000" step="500">
+        </div>
+        <div class="field">
+          <label>Temperature</label>
+          <input type="number" id="temperature" value="0.15" min="0" max="1" step="0.05">
+        </div>
+      </div>
+      <div class="hint">ডিফল্ট মডেল: google/gemini-2.5-flash (সেরা OCR)। ৫-৬টি ছবিতে timeout হলে max tokens কমাও বা flash-lite ব্যবহার করো।</div>
+    </details>
+  </div>
+
+  <!-- STEP 2: DYNAMIC INFO -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">২</div>
+      <h2>ডাইনামিক তথ্য (প্রয়োজন হলে দিন)</h2>
+    </div>
+    <div class="hint">যা যা পূরণ করবেন AI ঠিক সেটাই হেডারে বসাবে। সময় ও নম্বর অটোমেটিক হিসাব হবে।</div>
+    <div class="grid3">
+      <div class="field"><label>Institution Name</label><input type="text" id="fInstitution" value="ঢাবি বৃত্তিপ্রাপ্তের ব্যাচ" readonly style="background:#f5f5f5;color:#555;"></div>
+      <div class="field">
+        <label>Class</label>
+        <select id="fClass">
+          <option value="">-- নির্বাচন করুন --</option>
+          <option value="পঞ্চম শ্রেণি">পঞ্চম শ্রেণি</option>
+          <option value="ষষ্ঠ শ্রেণি">ষষ্ঠ শ্রেণি</option>
+          <option value="সপ্তম শ্রেণি">সপ্তম শ্রেণি</option>
+          <option value="অষ্টম শ্রেণি">অষ্টম শ্রেণি</option>
+          <option value="নবম শ্রেণি">নবম শ্রেণি</option>
+          <option value="দশম শ্রেণি">দশম শ্রেণি</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Subject</label>
+        <select id="fSubject">
+          <option value="">-- নির্বাচন করুন --</option>
+          <option value="গণিত">গণিত</option>
+          <option value="ইংরেজি">ইংরেজি</option>
+          <option value="বাংলা">বাংলা</option>
+          <option value="বিজ্ঞান">বিজ্ঞান</option>
+          <option value="বাংলাদেশ ও বিশ্বপরিচয়">বাংলাদেশ ও বিশ্বপরিচয়</option>
+          <option value="ধর্ম ও নৈতিক শিক্ষা">ধর্ম ও নৈতিক শিক্ষা</option>
+        </select>
+      </div>
+      <div class="field"><label>Chapter / Topic</label><input type="text" id="fChapter" placeholder="যেমন: বীজগণিত"></div>
+      <div class="field"><label>Exam Type</label><input type="text" id="fExamType" placeholder="যেমন: সাপ্তাহিক টেস্ট, মাসিক টেস্ট"></div>
+      <div class="field"><label>Exam Number</label><input type="text" id="fExamNo" placeholder="যেমন: ০৩"></div>
+      <div class="field">
+        <label>Set Code</label>
+        <select id="fSet">
+          <option value="">-- নেই --</option>
+          <option value="ক">ক</option>
+          <option value="খ">খ</option>
+          <option value="গ">গ</option>
+          <option value="ঘ">ঘ</option>
+        </select>
+      </div>
+      <div class="field"><label>Time</label><input type="text" value="অটোমেটিক হিসাব হবে" readonly style="background:#f5f5f5;color:#555;"></div>
+      <div class="field"><label>Full Marks</label><input type="text" value="অটোমেটিক হিসাব হবে" readonly style="background:#f5f5f5;color:#555;"></div>
+    </div>
+    <div class="field" style="margin-top:6px;">
+      <label>Language Version</label>
+      <div class="radio-row">
+        <label><input type="radio" name="lang" value="bangla" checked onchange="updateSetOptions()"> বাংলা (যেমন আছে, হুবহু)</label>
+        <label><input type="radio" name="lang" value="english" onchange="updateSetOptions()"> English (সম্পূর্ণ অনুবাদ করে)</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: UPLOAD -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">৩</div>
+      <h2>প্রশ্নপত্রের ছবি আপলোড করুন</h2>
+    </div>
+    <div class="hint">একসাথে সর্বোচ্চ ৬টি ছবি দিন। ↑↓ বাটন দিয়ে ক্রম ঠিক করুন।</div>
+    <div class="drop" id="dropZone">
+      <div><strong>ছবি ড্র্যাগ করে ছাড়ুন</strong> অথবা ক্লিক করে বেছে নিন</div>
+      <div style="margin-top:4px;">JPG / PNG — সর্বোচ্চ ৬টি ফাইল</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <!-- STEP 4: GENERATE -->
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">৪</div>
+      <h2>জেনারেট করুন</h2>
+    </div>
+    <button class="gen-btn" id="genBtn">তৈরি করো ও Firebase-এ সেভ করো</button>
+    <div class="status" id="statusBox"><span class="spinner"></span><span id="statusText">তৈরি হচ্ছে...</span></div>
+    <div class="error-box" id="errorBox"></div>
+    <div class="warn-box" id="warnBox"></div>
+
+    <!-- Merge section -->
+    <div style="margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);">
+      <div style="font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px;">📎 সেভ করা অংশগুলো একত্রিত করুন</div>
+      <div id="savedSessions" style="margin-bottom:8px;"></div>
+      <button class="merge-btn" id="mergeBtn">🔗 সবকিছু একত্রিত করে একটি ফাইল বানাও (AI কল নেই)</button>
+      <div class="merge-status" id="mergeStatus"></div>
+    </div>
+  </div>
+
+  <!-- STEP 5: OUTPUT -->
+  <div class="step hidden" id="outputStep">
+    <div class="step-head">
+      <div class="step-num done">✓</div>
+      <h2>আউটপুট</h2>
+    </div>
+
+    <div id="firebaseStatus" style="display:none;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:10px;"></div>
+
+    <div class="output-tabs" id="outputDocTabs" style="display:none;">
+      <button id="tabQuestion" class="active" onclick="switchDoc('question')">📄 প্রশ্নপত্র</button>
+      <button id="tabAnswer" onclick="switchDoc('answer')">✅ উত্তরপত্র</button>
+    </div>
+
+    <div class="output-tabs">
+      <button id="tabPreview" class="active">Preview</button>
+      <button id="tabCode">HTML Code</button>
+    </div>
+    <div class="output-actions">
+      <button id="btnDownload">⬇ Download .html</button>
+      <button id="btnPrint">🖨 Print</button>
+      <button id="btnCopy">⧉ Copy Code</button>
+      <button id="btnOpenNew">↗ Open in New Tab</button>
+      <button id="btnRegenerate">↻ Regenerate</button>
+    </div>
+
+    <iframe id="previewFrame"></iframe>
+    <textarea id="codeArea" class="hidden" readonly></textarea>
+  </div>
+
+  <div class="footnote">AI আউটপুট সবসময় ১০০% নির্ভুল হয় না — প্রিন্টের আগে অবশ্যই মূল প্রশ্নপত্রের সাথে মিলিয়ে দেখুন।</div>
+
+</div>
+</div>
+
+<div id="viewBank" class="wrap" style="display:none;">
+  <div class="step">
+    <div class="step-head">
+      <div class="step-num">📚</div>
+      <h2>প্রশ্ন ব্যাংক ও পুরনো এক্সাম</h2>
+    </div>
+    <div class="hint">এখান থেকে আগের এক্সামগুলো দেখতে পারবেন এবং পছন্দমতো প্রশ্ন বেছে নিয়ে নতুন এক্সাম বানাতে পারবেন—বিনা টোকেন খরচে!</div>
+    
+    <button class="gen-btn" onclick="loadBank()" style="margin-bottom:14px; width:auto; padding:10px 20px;">↻ ডেটাবেস থেকে লোড করুন</button>
+    <div id="bankLoading" style="display:none; font-size:13px; color:var(--ink-soft);"><span class="spinner"></span> লোড হচ্ছে...</div>
+    
+    <div class="custom-pool" id="customPoolArea" style="display:none;">
+      <div style="font-weight:700; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+        <span>🛒 আপনার বাছাই করা প্রশ্ন (<span id="poolCount">0</span>)</span>
+        <button onclick="generateCustomExam()" class="merge-btn" style="display:block; width:auto; margin:0; padding:8px 16px;">✨ নতুন প্রশ্নপত্র তৈরি করুন</button>
+      </div>
+      <div id="poolList"></div>
+    </div>
+
+    <div class="bank-list" id="bankList"></div>
+  </div>
+</div>
+
+<!-- Modal for picking questions -->
+<div class="q-picker-overlay" id="qPickerOverlay">
+  <div class="q-picker-modal">
+    <div class="q-picker-header">
+      <h3 id="qPickerTitle">প্রশ্ন বাছাই করুন</h3>
+      <button onclick="closePicker()" style="background:none;border:none;font-size:20px;cursor:pointer;">×</button>
+    </div>
+    <div class="q-picker-body" id="qPickerBody">
+      <!-- questions injected here -->
+    </div>
+    <div class="q-picker-footer">
+      <button onclick="addSelectedQuestions()" class="merge-btn" style="display:inline-block; width:auto; margin:0;">+ বাছাই করা প্রশ্নগুলো যুক্ত করুন</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// ============================================================
+// CREDENTIALS
+// ============================================================
+const OPENROUTER_API_KEY = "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";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAQ5K2nNotOiOz9J4DNf9gQXyG516bgY9k",
+  authDomain: "dhabi-batch.firebaseapp.com",
+  projectId: "dhabi-batch",
+  storageBucket: "dhabi-batch.firebasestorage.app",
+  messagingSenderId: "561147696393",
+  appId: "1:561147696393:web:15f0e2119ac4eb7e972fd8"
+};
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getFirestore(app);
+
+// ---------- View mode: ?id= ----------
+const urlParams = new URLSearchParams(window.location.search);
+const viewId = urlParams.get('id');
+if (viewId) {
+  document.body.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;background:#f5f5f5;"><div style="text-align:center;padding:30px;background:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);"><div style="display:inline-block;width:30px;height:30px;border:3px solid #ccc;border-top-color:#9c2b25;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:15px;"></div><style>@keyframes spin{to{transform:rotate(360deg);}}</style><div style="font-size:16px;color:#333;">ডকুমেন্টটি লোড হচ্ছে...</div></div></div>`;
+  getDoc(doc(db, 'exam_documents', viewId)).then(docSnap => {
+    if (docSnap.exists() && docSnap.data().html) {
+      document.open(); document.write(docSnap.data().html); document.close();
+    } else {
+      document.body.innerHTML = '<div style="font-family:sans-serif;padding:40px;text-align:center;color:#9c2b25;font-weight:bold;">ডকুমেন্টটি খুঁজে পাওয়া যায়নি।</div>';
+    }
+  }).catch(err => {
+    document.body.innerHTML = '<div style="font-family:sans-serif;padding:40px;text-align:center;color:#9c2b25;font-weight:bold;">লোড ত্রুটি: ' + err.message + '</div>';
+  });
+  throw new Error('view mode');
+}
+
+// ---------- Main UI Logic ----------
+window.switchMainTab = function(tab) {
+  document.getElementById('tabCreate').classList.toggle('active', tab === 'create');
+  document.getElementById('tabBank').classList.toggle('active', tab === 'bank');
+  document.getElementById('viewCreate').style.display = tab === 'create' ? 'block' : 'none';
+  document.getElementById('viewBank').style.display = tab === 'bank' ? 'block' : 'none';
+  if(tab === 'bank' && !window.bankLoaded) loadBank();
+};
+
+window.updateSetOptions = function() {
+  const lang = document.querySelector('input[name=lang]:checked').value;
+  const setEl = document.getElementById('fSet');
+  const val = setEl.value;
+  if(lang === 'english') {
+    setEl.innerHTML = '<option value="">-- নেই --</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>';
+    if(['ক','খ','গ','ঘ'].includes(val)) setEl.value = { 'ক':'A', 'খ':'B', 'গ':'C', 'ঘ':'D' }[val];
+  } else {
+    setEl.innerHTML = '<option value="">-- নেই --</option><option value="ক">ক</option><option value="খ">খ</option><option value="গ">গ</option><option value="ঘ">ঘ</option>';
+    if(['A','B','C','D'].includes(val)) setEl.value = { 'A':'ক', 'B':'খ', 'C':'গ', 'D':'ঘ' }[val];
+  }
+};
+
+// ---------- Question type state ----------
+let selectedQType = 'mcq';
+window.selectQType = function(type, btn) {
+  selectedQType = type;
+  document.querySelectorAll('.qtype-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+};
+
+// ---------- Session storage for merge ----------
+// Stores {qtype, outputMode, html, label} for each generated section
+let savedSections = JSON.parse(sessionStorage.getItem('exam_sections') || '[]');
+renderSavedSessions();
+
+function saveSectionToSession(qtype, outputMode, html) {
+  const label = {mcq:'MCQ', short:'সংক্ষিপ্ত', creative:'সৃজনশীল', all:'সব'}[qtype] || qtype;
+  const docLabel = outputMode === 'answer' ? 'উত্তরপত্র' : 'প্রশ্নপত্র';
+  savedSections.push({ qtype, outputMode, html, label: label + ' — ' + docLabel, time: new Date().toLocaleTimeString('bn-BD') });
+  sessionStorage.setItem('exam_sections', JSON.stringify(savedSections));
+  renderSavedSessions();
+}
+
+function renderSavedSessions() {
+  const el = document.getElementById('savedSessions');
+  const mergeBtn = document.getElementById('mergeBtn');
+  if (!el) return;
+  el.innerHTML = '';
+  if (savedSections.length === 0) {
+    el.innerHTML = '<div style="font-size:12px;color:var(--ink-soft);">এখনো কিছু সেভ হয়নি। বিভিন্ন ধরনের প্রশ্ন জেনারেট করলে এখানে দেখাবে।</div>';
+    mergeBtn.style.display = 'none';
+    return;
+  }
+  savedSections.forEach((sec, i) => {
+    const row = document.createElement('div');
+    row.className = 'saved-row';
+    row.innerHTML = `<span class="saved-type">${sec.label}</span><span class="saved-info">${sec.time}</span>
+      <button onclick="previewSection(${i})">👁 দেখো</button>
+      <button onclick="removeSection(${i})" style="color:#9c2b25;">✕ বাদ</button>`;
+    el.appendChild(row);
+  });
+  mergeBtn.style.display = savedSections.length >= 2 ? 'block' : 'none';
+  document.getElementById('mergeStatus').style.display = 'none';
+}
+
+window.previewSection = function(i) {
+  showOutput(savedSections[i].html);
+};
+window.removeSection = function(i) {
+  savedSections.splice(i, 1);
+  sessionStorage.setItem('exam_sections', JSON.stringify(savedSections));
+  renderSavedSessions();
+};
+
+// ---------- Merge: pure client-side, zero AI tokens ----------
+document.getElementById('mergeBtn').addEventListener('click', () => {
+  if (savedSections.length < 1) return;
+
+  // Extract <body> content from each section's HTML
+  const extractBody = html => {
+    const m = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+    return m ? m[1] : html;
+  };
+  const extractStyle = html => {
+    const m = html.match(/<style[^>]*>([\s\S]*?)<\/style>/i);
+    return m ? m[1] : '';
+  };
+  const extractTitle = html => {
+    const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    return m ? m[1] : 'প্রশ্নপত্র';
+  };
+
+  const baseHtml = savedSections[0].html;
+  const baseStyle = extractStyle(baseHtml);
+  const baseTitle = extractTitle(baseHtml);
+
+  const mergedBody = savedSections.map(s => extractBody(s.html)).join('\n<div style="page-break-before:always;margin:0;"></div>\n');
+
+  let merged = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${baseTitle}</title>
+<style>${baseStyle}</style>
+</head>
+<body>
+${mergedBody}
+</body>
+</html>`;
+
+  // Auto calculate total time and marks after merging
+  const calc = calcTimeMarks(merged);
+  merged = merged.replace(/\[TIME\]/g, calc.timeStr).replace(/\[MARKS\]/g, calc.totalMarks);
+
+  showOutput(merged);
+  const ms = document.getElementById('mergeStatus');
+  ms.style.display = 'block';
+  ms.textContent = `✓ ${savedSections.length}টি অংশ একত্রিত করা হয়েছে! Download বা Print করুন।`;
+});
+
+// ---------- Auto Calculate Time & Marks ----------
+function calcTimeMarks(htmlStr) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlStr, 'text/html');
+  const mcqCount = doc.querySelectorAll('.mcq-item').length;
+  const shortCount = doc.querySelectorAll('.short-item').length;
+  const creativeCount = doc.querySelectorAll('.creative-q').length;
+  
+  const totalMarks = (mcqCount * 1) + (shortCount * 2) + (creativeCount * 10);
+  const totalMins = (mcqCount * 1) + (shortCount * 4) + (creativeCount * 20);
+  
+  let timeStr = "";
+  if (totalMins > 0) {
+    const h = Math.floor(totalMins / 60);
+    const m = totalMins % 60;
+    const toBn = n => String(n).split('').map(d=>'০১২৩৪৫৬৭৮৯'[d]||d).join('');
+    if(h > 0) timeStr += toBn(h) + " ঘণ্টা ";
+    if(m > 0 || h === 0) timeStr += toBn(m) + " মিনিট";
+  } else {
+    timeStr = "-";
+  }
+  
+  return { mcqCount, shortCount, creativeCount, totalMarks, totalMins, timeStr: timeStr.trim() };
+}
+
+// ---------- Settings persistence ----------
+const LS_KEY = "examFormatter_settings_v3";
+function loadSettings(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }catch(e){ return {}; } }
+function saveSettings(){
+  const s = {
+    modelId: document.getElementById('modelId').value,
+    maxTokens: document.getElementById('maxTokens').value,
+    temperature: document.getElementById('temperature').value,
+    fInstitution: document.getElementById('fInstitution').value,
+    fClass: document.getElementById('fClass').value,
+    fSubject: document.getElementById('fSubject').value,
+    fChapter: document.getElementById('fChapter').value,
+    fExamType: document.getElementById('fExamType').value,
+    fExamNo: document.getElementById('fExamNo').value,
+    fSet: document.getElementById('fSet').value,
+    fTime: document.getElementById('fTime').value,
+    fFullMarks: document.getElementById('fFullMarks').value,
+    lang: document.querySelector('input[name=lang]:checked').value,
+    outputMode: document.querySelector('input[name=outputMode]:checked').value
+  };
+  localStorage.setItem(LS_KEY, JSON.stringify(s));
+}
+(function init(){
+  const s = loadSettings();
+  for(const id of ['modelId','maxTokens','temperature','fClass','fSubject','fChapter','fExamType','fExamNo','fSet']){
+    if(s[id] !== undefined) document.getElementById(id).value = s[id];
+  }
+  if(s.lang){ const r=document.querySelector(`input[name=lang][value="${s.lang}"]`); if(r) r.checked=true; updateSetOptions(); }
+  if(s.outputMode){ const r=document.querySelector(`input[name=outputMode][value="${s.outputMode}"]`); if(r) r.checked=true; }
+  document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change', saveSettings));
+})();
+
+// ---------- Image handling ----------
+let images = [];
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const thumbsEl = document.getElementById('thumbs');
+
+dropZone.addEventListener('click', ()=>fileInput.click());
+dropZone.addEventListener('dragover', e=>{e.preventDefault(); dropZone.classList.add('drag');});
+dropZone.addEventListener('dragleave', ()=>dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e=>{e.preventDefault(); dropZone.classList.remove('drag'); handleFiles(e.dataTransfer.files);});
+fileInput.addEventListener('change', e=>handleFiles(e.target.files));
+
+function handleFiles(fileList){
+  const remaining = 6 - images.length;
+  const toAdd = [...fileList].filter(f=>f.type.startsWith('image/')).slice(0, remaining);
+  if(toAdd.length < [...fileList].length) showWarn(`সর্বোচ্চ ৬টি ছবি দেওয়া যাবে। ${toAdd.length}টি যোগ হয়েছে।`);
+  toAdd.forEach(file=>{
+    compressImage(file).then(dataUrl=>{
+      images.push({dataUrl, name:file.name});
+      renderThumbs();
+    });
+  });
+}
+
+function compressImage(file, maxDim=1300, quality=0.75){
+  return new Promise((resolve)=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let {width, height} = img;
+        if(width > maxDim || height > maxDim){
+          if(width > height){ height = Math.round(height*maxDim/width); width = maxDim; }
+          else { width = Math.round(width*maxDim/height); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img,0,0,width,height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderThumbs(){
+  thumbsEl.innerHTML = '';
+  images.forEach((img, i)=>{
+    const div = document.createElement('div');
+    div.className = 'thumb';
+    div.innerHTML = `<img src="${img.dataUrl}">
+      <div class="order">পেজ ${i+1}</div>
+      <div class="ctrl">
+        <button data-act="up" data-i="${i}">↑</button>
+        <button data-act="down" data-i="${i}">↓</button>
+        <button data-act="del" data-i="${i}">✕</button>
+      </div>`;
+    thumbsEl.appendChild(div);
+  });
+}
+thumbsEl.addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const i = parseInt(btn.dataset.i), act = btn.dataset.act;
+  if(act==='del'){ images.splice(i,1); }
+  if(act==='up' && i>0){ [images[i-1],images[i]]=[images[i],images[i-1]]; }
+  if(act==='down' && i<images.length-1){ [images[i+1],images[i]]=[images[i],images[i+1]]; }
+  renderThumbs();
+});
+
+// ---------- System Prompts ----------
+function buildQuestionPrompt(qtype){
+  const qtypeInstructions = {
+    mcq: `QUESTION TYPE TO EXTRACT: বহুনির্বাচনি (MCQ) প্রশ্ন ONLY.
+- Extract ONLY questions that have exactly 4 options (ক, খ, গ, ঘ).
+- Also extract "বহুপদী সমাপ্তিসূচক" MCQs (i, ii, iii statements + "নিচের কোনটি সঠিক?" + 4 options).
+- SKIP all short answer questions and creative/descriptive questions.
+- Use .mcq-list and .mcq-item HTML structure.`,
+
+    short: `QUESTION TYPE TO EXTRACT: সংক্ষিপ্ত-উত্তর (Short Answer) প্রশ্ন ONLY.
+- Extract ONLY short questions — a single question with no sub-parts (no ক, খ, গ, ঘ breakdown).
+- These usually appear in a numbered list with marks in brackets like (2 marks) or মান ২.
+- SKIP all MCQ questions (those with ক/খ/গ/ঘ options) and creative questions.
+- Use .short-list and .short-item HTML structure.`,
+
+    creative: `QUESTION TYPE TO EXTRACT: সৃজনশীল (Creative/Descriptive) প্রশ্ন ONLY.
+- Extract ONLY creative questions — those that have an উদ্দীপক (stimulus/scenario) followed by sub-parts ক, খ, গ (and sometimes ঘ).
+- SKIP all MCQ questions and short answer questions.
+- Use .creative-q, .creative-stem, .creative-parts, .part-row HTML structure.`,
+
+    all: `QUESTION TYPE TO EXTRACT: ALL question types.
+- Extract ALL questions from the image: MCQ, Short Answer, and Creative questions.
+- Organize them into separate sections with appropriate section titles.`
+  };
+
+  return `You are a document formatting engine. Convert exam paper images into print-ready HTML.
+
+OUTPUT TYPE: Question Paper (প্রশ্নপত্র)
+
+${qtypeInstructions[qtype] || qtypeInstructions.all}
+
+CRITICAL RULES:
+1. DOUBLE-COLUMN: Read LEFT column top-to-bottom first, then RIGHT column top-to-bottom.
+2. SKIP PRINTED SOLUTIONS: Lines starting with "▶▶ তথ্য-ব্যাখ্যা:" or "তথ্য-ব্যাখ্যা:" are printed answer explanations — COMPLETELY IGNORE THEM.
+3. COMMON STIMULUS: Keep "নিচের তথ্যের আলোকে X ও Y নং প্রশ্নের উত্তর দাও:" and the data below it — but update question numbers to match renumbered questions.
+4. RENUMBER: Start ALL question numbers from ১ regardless of what's in the image.
+5. STRIP: Remove difficulty tags (সহজ, মধ্যম, কঠিন) and school/board names in brackets.
+6. SKIP: Book titles, page headers, ads, website/app links at the bottom of the page.
+7. MATH: Use <sup> for powers (x<sup>2</sup>), use .frac span for fractions, use √ directly.
+8. OUTPUT: Return ONLY raw HTML starting with <!DOCTYPE html> and ending with </html>. NO JSON, NO markdown.
+
+STRUCTURE TEMPLATE:
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam Question Paper</title>
+  <style>
+    @page { size: A4; margin: 15mm 18mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; color: #000; background: #fff; font-family: 'Noto Sans Bengali', 'Vrinda', Arial, sans-serif; font-size: 9.5pt; line-height: 1.35; }
+    .header { text-align: center; border-bottom: 1.4px solid #000; padding-bottom: 3mm; margin-bottom: 3mm; }
+    .header .exam-name { font-size: 13pt; font-weight: bold; margin: 1mm 0; }
+    .header .subject-class { font-size: 11pt; margin-bottom: 1mm; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 9.5pt; margin-top: 1mm; }
+    .section-title { font-weight: bold; font-size: 10pt; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 1mm; margin: 2.5mm 0 3mm 0; display: flex; justify-content: space-between; }
+    .stimulus { font-weight: bold; font-size: 9.5pt; border-left: 3px solid #000; padding-left: 4mm; margin: 3mm 0; }
+    .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 1px; line-height: 1.05; font-size: 0.95em; }
+    .frac .fnum { display: block; padding: 0 2px; border-bottom: 1px solid #000; }
+    .frac .fden { display: block; padding: 0 2px; }
+    .mcq-list { column-count: 2; column-gap: 7mm; }
+    .mcq-item { break-inside: avoid; margin-bottom: 2.4mm; }
+    .mcq-q { margin-bottom: 0.6mm; font-weight: bold; }
+    .mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3mm 2mm; padding-left: 4mm; margin-top: 0.6mm; }
+    .short-list { column-count: 2; column-gap: 7mm; }
+    .short-item { break-inside: avoid; margin-bottom: 2.8mm; }
+    .creative-q { break-inside: avoid; margin-bottom: 4.5mm; }
+    .creative-stem { margin-bottom: 1.2mm; text-align: justify; font-weight: bold; }
+    .creative-parts { padding-left: 4mm; }
+    .part-row { display: flex; justify-content: space-between; gap: 3mm; margin-bottom: 1mm; }
+    .marks { font-weight: bold; white-space: nowrap; }
+    sup { line-height: 0; }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="exam-name">[EXAM/INSTITUTION NAME]</div>
+  <div class="subject-class">[SUBJECT] — [CLASS]</div>
+  <div class="meta-row"><span>সময়: [TIME]</span><span>পূর্ণমান: [MARKS]</span></div>
+</div>
+[QUESTIONS HERE]
+</body>
+</html>`;
+}
+
+function buildAnswerPrompt(qtype){
+  const qtypeInstructions = {
+    mcq: `ANSWER TYPE: বহুনির্বাচনি (MCQ) উত্তর ONLY. Provide correct option letter for each MCQ.`,
+    short: `ANSWER TYPE: সংক্ষিপ্ত (Short Answer) উত্তর ONLY. Provide concise answers with calculation steps.`,
+    creative: `ANSWER TYPE: সৃজনশীল (Creative) উত্তর ONLY. Answer all parts ক, খ, গ, ঘ fully.`,
+    all: `ANSWER TYPE: ALL question types — MCQ answers, short answers, and creative answers.`
+  };
+
+  return `You are an answer sheet generator for exam papers.
+
+OUTPUT TYPE: Answer Sheet (উত্তরপত্র/সমাধান)
+
+${qtypeInstructions[qtype] || qtypeInstructions.all}
+
+CRITICAL RULES:
+1. DOUBLE-COLUMN: Read LEFT column top-to-bottom first, then RIGHT column.
+2. RENUMBER: Number answers from ১ matching the renumbered question paper.
+3. MATH: Show ALL calculation steps. Use <sup> for powers, .frac for fractions.
+4. SKIP: Book titles, ads, printed solution explanations (▶▶ তথ্য-ব্যাখ্যা:), school names.
+5. OUTPUT: Return ONLY raw HTML starting with <!DOCTYPE html>. NO JSON, NO markdown.
+
+Return a complete answer sheet HTML file with proper styling for A4 printing.`;
+}
+
+// ---------- Metadata text ----------
+function buildMetaText(mode){
+  const f = id => document.getElementById(id).value.trim();
+  const lang = document.querySelector('input[name=lang]:checked').value;
+  const pairs = [
+    ['Institution Name', f('fInstitution')],['Class', f('fClass')],['Subject', f('fSubject')],
+    ['Chapter/Topic', f('fChapter')],['Exam Type', f('fExamType')],['Exam Number', f('fExamNo')],
+    ['Set Code', f('fSet')]
+  ].filter(([k,v])=>v.length>0);
+
+  let txt = `Language: ${lang==='english'?'English (translate everything)':'বাংলা (keep Bengali exactly)'}\n\n`;
+  if(pairs.length){
+    txt += "Metadata (use these exact values in header):\n";
+    pairs.forEach(([k,v])=>txt+=`- ${k}: ${v}\n`);
+  } else {
+    txt += "No metadata provided — extract from image where visible.\n";
+  }
+  
+  const aiInst = document.getElementById('fAiInst').value.trim();
+  if(aiInst) {
+    txt += `\nCRITICAL USER INSTRUCTIONS FOR SELECTING QUESTIONS:\n"${aiInst}"\n(Follow these instructions carefully to filter/select the exact questions requested).\n`;
+  }
+
+  if(mode==='answer') txt += "\nGenerate a COMPLETE ANSWER SHEET for ALL questions in the images.";
+  else txt += "\nExtract and format the questions from the images as specified.";
+  return txt;
+}
+
+// ---------- API call ----------
+async function callOpenRouter(systemPrompt, userText, modelId, maxTokens, temperature){
+  const content = [
+    { type:"text", text:userText },
+    ...images.map(img=>({type:"image_url",image_url:{url:img.dataUrl}}))
+  ];
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":`Bearer ${OPENROUTER_API_KEY}`,
+      "HTTP-Referer": location.origin && location.origin!=='null' ? location.origin : "https://varra-ajaira.pages.dev",
+      "X-Title":"Exam Paper Formatter"
+    },
+    body: JSON.stringify({
+      model: modelId,
+      messages:[{role:"system",content:systemPrompt},{role:"user",content}],
+      max_tokens: maxTokens,
+      temperature: temperature
+    })
+  });
+  if(!res.ok){ const errText=await res.text(); throw new Error(`API error ${res.status}:\n${errText}`); }
+  const data = await res.json();
+  const choice = data.choices && data.choices[0];
+  let html = choice && choice.message && choice.message.content;
+  if(!html) throw new Error("কোনো কন্টেন্ট পাওয়া যায়নি।\n" + JSON.stringify(data,null,2));
+  html = html.trim().replace(/^```html\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim();
+  if(!html.includes('<!DOCTYPE') && !html.includes('<html')) throw new Error("AI HTML ফেরত দেয়নি। Raw:\n" + html.substring(0,500));
+  return { html, truncated: choice.finish_reason==='length' };
+}
+
+// ---------- Firebase save ----------
+async function saveToFirebase(docType, qtype, htmlContent, meta, calcTime, calcMarks){
+  try{
+    const firestoreRef = await addDoc(collection(db,'exam_documents'),{
+      type: docType, qtype: qtype,
+      institution: meta.institution||'', examClass: meta.examClass||'',
+      subject: meta.subject||'', chapter: meta.chapter||'',
+      examType: meta.examType||'', examNo: meta.examNo||'', set: meta.set||'',
+      time: calcTime||'', marks: calcMarks||'',
+      html: htmlContent, htmlSize: new Blob([htmlContent]).size,
+      createdAt: serverTimestamp()
+    });
+    return { id: firestoreRef.id, url: `${location.origin}${location.pathname}?id=${firestoreRef.id}` };
+  }catch(e){ console.error('Firebase error:', e); return null; }
+}
+
+// ---------- UI ----------
+const genBtn = document.getElementById('genBtn');
+const statusBox = document.getElementById('statusBox');
+const statusText = document.getElementById('statusText');
+const errorBox = document.getElementById('errorBox');
+const warnBox = document.getElementById('warnBox');
+const outputStep = document.getElementById('outputStep');
+const previewFrame = document.getElementById('previewFrame');
+const codeArea = document.getElementById('codeArea');
+const firebaseStatus = document.getElementById('firebaseStatus');
+const outputDocTabs = document.getElementById('outputDocTabs');
+
+genBtn.addEventListener('click', generate);
+document.getElementById('btnRegenerate').addEventListener('click', generate);
+
+let generatedDocs = { question:'', answer:'' };
+let currentDocView = 'question';
+
+function switchDoc(type){
+  currentDocView = type;
+  document.getElementById('tabQuestion').classList.toggle('active', type==='question');
+  document.getElementById('tabAnswer').classList.toggle('active', type==='answer');
+  const html = generatedDocs[type];
+  previewFrame.srcdoc = html;
+  codeArea.value = html;
+}
+
+async function generate(){
+  errorBox.classList.remove('show');
+  warnBox.classList.remove('show');
+  firebaseStatus.style.display = 'none';
+
+  const modelId = document.getElementById('modelId').value.trim() || 'google/gemini-2.5-flash';
+  const maxTokens = parseInt(document.getElementById('maxTokens').value) || 8000;
+  const temperature = parseFloat(document.getElementById('temperature').value) || 0.15;
+  const outputMode = document.querySelector('input[name=outputMode]:checked').value;
+  const qtype = selectedQType;
+
+  if(images.length===0){ showError('অন্তত একটি ছবি আপলোড করুন।'); return; }
+
+  saveSettings();
+  genBtn.disabled = true;
+
+  const getMeta = () => ({
+    institution: document.getElementById('fInstitution').value.trim(),
+    examClass: document.getElementById('fClass').value.trim(),
+    subject: document.getElementById('fSubject').value.trim(),
+    chapter: document.getElementById('fChapter').value.trim(),
+    examType: document.getElementById('fExamType').value.trim(),
+    examNo: document.getElementById('fExamNo').value.trim(),
+    set: document.getElementById('fSet').value.trim()
+  });
+
+  try{
+    let questionHtml='', answerHtml='';
+    let anyTruncated=false;
+
+    if(outputMode==='question'||outputMode==='both'){
+      statusBox.classList.add('show');
+      statusText.textContent=`প্রশ্নপত্র তৈরি হচ্ছে (${images.length}টি পেজ, ধরন: ${qtype})...`;
+      const r = await callOpenRouter(buildQuestionPrompt(qtype), buildMetaText('question'), modelId, maxTokens, temperature);
+      questionHtml = r.html;
+      if(r.truncated) anyTruncated=true;
+    }
+
+    if(outputMode==='answer'||outputMode==='both'){
+      statusBox.classList.add('show');
+      statusText.textContent=`উত্তরপত্র তৈরি হচ্ছে...`;
+      const r = await callOpenRouter(buildAnswerPrompt(qtype), buildMetaText('answer'), modelId, maxTokens, temperature);
+      answerHtml = r.html;
+      if(r.truncated) anyTruncated=true;
+    }
+
+    if(anyTruncated) showWarn('আউটপুট কেটে গেছে। Max Tokens বাড়িয়ে Regenerate করুন।');
+
+    // Auto-calculate Time and Marks for question HTML
+    let calcMarks = "", calcTime = "";
+    if(questionHtml) {
+      const calc = calcTimeMarks(questionHtml);
+      questionHtml = questionHtml.replace(/\[TIME\]/g, calc.timeStr).replace(/\[MARKS\]/g, calc.totalMarks);
+      calcMarks = calc.totalMarks;
+      calcTime = calc.timeStr;
+    }
+
+    // Save to session for merge
+    if(questionHtml) saveSectionToSession(qtype, 'question', questionHtml);
+    if(answerHtml) saveSectionToSession(qtype, 'answer', answerHtml);
+
+    // Save to Firebase
+    statusText.textContent='Firebase-এ সেভ হচ্ছে...';
+    const meta = getMeta();
+    const saves = [];
+    if(questionHtml) saves.push(saveToFirebase('question', qtype, questionHtml, meta, calcTime, calcMarks));
+    if(answerHtml) saves.push(saveToFirebase('answer', qtype, answerHtml, meta, calcTime, calcMarks));
+    const results = await Promise.all(saves);
+    const savedDocs = results.filter(Boolean);
+
+    if(savedDocs.length>0){
+      firebaseStatus.style.cssText='display:block;background:#e8f5e9;border:1px solid #81c784;color:#1b5e20;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:10px;';
+      let msg = `✓ Firebase-এ সেভ হয়েছে`;
+      if(savedDocs[0]?.url) msg+=` — <a href="${savedDocs[0].url}" target="_blank" style="color:#1b5e20;">View</a>`;
+      firebaseStatus.innerHTML = msg;
+    } else {
+      firebaseStatus.style.cssText='display:block;background:#fff3e0;border:1px solid #ffb74d;color:#e65100;padding:8px 12px;border-radius:4px;font-size:13px;margin-bottom:10px;';
+      firebaseStatus.textContent='⚠ Firebase সেভ হয়নি — Download করে রাখুন।';
+    }
+
+    generatedDocs.question=questionHtml;
+    generatedDocs.answer=answerHtml;
+
+    if(outputMode==='both'){
+      outputDocTabs.style.display='flex';
+      currentDocView='question';
+      document.getElementById('tabQuestion').classList.add('active');
+      document.getElementById('tabAnswer').classList.remove('active');
+      showOutput(questionHtml);
+    } else if(outputMode==='question'){
+      outputDocTabs.style.display='none';
+      showOutput(questionHtml);
+    } else {
+      outputDocTabs.style.display='none';
+      showOutput(answerHtml);
+    }
+
+  }catch(err){
+    showError(err.message||String(err));
+  }finally{
+    genBtn.disabled=false;
+    statusBox.classList.remove('show');
+  }
+}
+
+function showError(msg){ errorBox.textContent=msg; errorBox.classList.add('show'); }
+function showWarn(msg){ warnBox.textContent=msg; warnBox.classList.add('show'); }
+
+let lastHtml='';
+function showOutput(html){
+  lastHtml=html;
+  outputStep.classList.remove('hidden');
+  previewFrame.srcdoc=html;
+  codeArea.value=html;
+  outputStep.scrollIntoView({behavior:'smooth'});
+}
+
+// ---------- Output actions ----------
+document.getElementById('tabPreview').addEventListener('click', ()=>{
+  document.getElementById('tabPreview').classList.add('active');
+  document.getElementById('tabCode').classList.remove('active');
+  previewFrame.classList.remove('hidden'); codeArea.classList.add('hidden');
+});
+document.getElementById('tabCode').addEventListener('click', ()=>{
+  document.getElementById('tabCode').classList.add('active');
+  document.getElementById('tabPreview').classList.remove('active');
+  codeArea.classList.remove('hidden'); previewFrame.classList.add('hidden');
+});
+document.getElementById('btnDownload').addEventListener('click', ()=>{
+  const html=(currentDocView==='answer'&&generatedDocs.answer)?generatedDocs.answer:(generatedDocs.question||lastHtml);
+  const suffix=currentDocView==='answer'?'_answer':'_question';
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`exam_paper${suffix}.html`; a.click();
+});
+document.getElementById('btnPrint').addEventListener('click', ()=>{ previewFrame.contentWindow.focus(); previewFrame.contentWindow.print(); });
+document.getElementById('btnCopy').addEventListener('click', ()=>{
+  const html=(currentDocView==='answer'&&generatedDocs.answer)?generatedDocs.answer:(generatedDocs.question||lastHtml);
+  navigator.clipboard.writeText(html).then(()=>{ const b=document.getElementById('btnCopy'); const orig=b.textContent; b.textContent='✓ Copied'; setTimeout(()=>b.textContent=orig,1500); });
+});
+document.getElementById('btnOpenNew').addEventListener('click', ()=>{
+  const html=(currentDocView==='answer'&&generatedDocs.answer)?generatedDocs.answer:(generatedDocs.question||lastHtml);
+  window.open(URL.createObjectURL(new Blob([html],{type:'text/html'})),'_blank');
+});
+// ---------- Question Bank Logic ----------
+import { getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+window.bankLoaded = false;
+let customPool = [];
+
+window.loadBank = async function() {
+  const listEl = document.getElementById('bankList');
+  const loader = document.getElementById('bankLoading');
+  loader.style.display = 'block';
+  listEl.innerHTML = '';
+  try {
+    const q = query(collection(db, 'exam_documents'), orderBy('createdAt', 'desc'), limit(30));
+    const snap = await getDocs(q);
+    if(snap.empty) {
+      listEl.innerHTML = '<div style="font-size:13px;color:#888;padding:10px;">কোনো এক্সাম পাওয়া যায়নি।</div>';
+      loader.style.display = 'none';
+      return;
+    }
+    snap.forEach(docSnap => {
+      const d = docSnap.data();
+      const div = document.createElement('div');
+      div.className = 'bank-item';
+      
+      let title = '';
+      if(d.examClass || d.subject) title += (d.examClass||'') + ' ' + (d.subject||'') + ' ';
+      if(d.chapter) title += '— ' + d.chapter;
+      if(!title.trim()) title = 'Untitled Exam';
+      
+      const qtypeLabel = {mcq:'MCQ', short:'সংক্ষিপ্ত', creative:'সৃজনশীল', all:'সব ধরন'}[d.qtype] || d.qtype;
+      const docType = d.type==='answer'?'উত্তরপত্র':'প্রশ্নপত্র';
+      const timeStr = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleString('bn-BD') : '';
+
+      div.innerHTML = `
+        <div class="bank-item-title">${title}</div>
+        <div class="bank-item-meta">
+          <span>${docType} (${qtypeLabel})</span>
+          <span>${d.marks ? 'নম্বর: '+d.marks : ''}</span>
+          <span>${timeStr}</span>
+        </div>
+      `;
+      div.onclick = () => openPicker(docSnap.id, d.html, title);
+      listEl.appendChild(div);
+    });
+    window.bankLoaded = true;
+  } catch(e) {
+    console.error(e);
+    listEl.innerHTML = `<div style="color:red;font-size:13px;">Error: ${e.message}</div>`;
+  }
+  loader.style.display = 'none';
+};
+
+function openPicker(id, html, title) {
+  document.getElementById('qPickerTitle').textContent = title + " থেকে প্রশ্ন বাছাই করুন";
+  const body = document.getElementById('qPickerBody');
+  body.innerHTML = '';
+  
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  
+  // Extract all questions
+  const qs = [...doc.querySelectorAll('.mcq-item, .short-item, .creative-q')];
+  if(qs.length === 0) {
+    body.innerHTML = '<div style="color:#555;font-size:14px;padding:20px;">এই ডকুমেন্টে কোনো স্পষ্ট প্রশ্ন পাওয়া যায়নি (সম্ভবত এটি শুধু উত্তরপত্র)।</div>';
+  } else {
+    qs.forEach((q, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'q-block-wrap';
+      const cbId = `cb_pick_${idx}`;
+      wrap.innerHTML = `
+        <input type="checkbox" id="${cbId}" data-idx="${idx}">
+        <div class="q-block-content">${q.outerHTML}</div>
+      `;
+      wrap.onclick = (e) => {
+        if(e.target.tagName!=='INPUT'){
+          const cb = wrap.querySelector('input');
+          cb.checked = !cb.checked;
+        }
+      };
+      body.appendChild(wrap);
+    });
+  }
+  
+  document.getElementById('qPickerOverlay').style.display = 'block';
+}
+
+window.closePicker = function() {
+  document.getElementById('qPickerOverlay').style.display = 'none';
+};
+
+window.addSelectedQuestions = function() {
+  const checked = document.querySelectorAll('#qPickerBody input[type="checkbox"]:checked');
+  checked.forEach(cb => {
+    const contentHtml = cb.nextElementSibling.innerHTML;
+    customPool.push(contentHtml);
+  });
+  renderCustomPool();
+  closePicker();
+};
+
+function renderCustomPool() {
+  const area = document.getElementById('customPoolArea');
+  const list = document.getElementById('poolList');
+  const count = document.getElementById('poolCount');
+  
+  count.textContent = customPool.length;
+  if(customPool.length > 0) {
+    area.style.display = 'block';
+    list.innerHTML = '';
+    customPool.forEach((html, i) => {
+      // Just show a small preview (first 50 chars of text)
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      let text = tmp.innerText.replace(/\s+/g,' ').trim();
+      if(text.length > 60) text = text.substring(0, 60) + '...';
+      
+      const div = document.createElement('div');
+      div.className = 'pool-item';
+      div.innerHTML = `<span>${text}</span> <button onclick="removePoolItem(${i})">✕</button>`;
+      list.appendChild(div);
+    });
+  } else {
+    area.style.display = 'none';
+  }
+}
+
+window.removePoolItem = function(i) {
+  customPool.splice(i, 1);
+  renderCustomPool();
+};
+
+window.generateCustomExam = function() {
+  if(customPool.length===0) return;
+  
+  // We need the base header logic. Let's use the current form values to build the header.
+  const f = id => document.getElementById(id).value.trim();
+  const inst = f('fInstitution') || 'ঢাবি বৃত্তিপ্রাপ্তের ব্যাচ';
+  const classStr = f('fClass') ? ` — ${f('fClass')}` : '';
+  const subjStr = f('fSubject') || 'Custom Exam';
+  
+  const rawHtml = customPool.join('\n<br>\n');
+  const calc = calcTimeMarks(rawHtml);
+
+  const baseStyle = `
+    @page { size: A4; margin: 15mm 18mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; color: #000; background: #fff; font-family: 'Noto Sans Bengali', 'Vrinda', Arial, sans-serif; font-size: 9.5pt; line-height: 1.35; }
+    .header { text-align: center; border-bottom: 1.4px solid #000; padding-bottom: 3mm; margin-bottom: 3mm; }
+    .header .exam-name { font-size: 13pt; font-weight: bold; margin: 1mm 0; }
+    .header .subject-class { font-size: 11pt; margin-bottom: 1mm; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 9.5pt; margin-top: 1mm; }
+    .mcq-item { break-inside: avoid; margin-bottom: 2.4mm; }
+    .mcq-q { margin-bottom: 0.6mm; font-weight: bold; }
+    .mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3mm 2mm; padding-left: 4mm; margin-top: 0.6mm; }
+    .short-item { break-inside: avoid; margin-bottom: 2.8mm; }
+    .creative-q { break-inside: avoid; margin-bottom: 4.5mm; }
+    .creative-stem { margin-bottom: 1.2mm; text-align: justify; font-weight: bold; }
+    .creative-parts { padding-left: 4mm; }
+    .part-row { display: flex; justify-content: space-between; gap: 3mm; margin-bottom: 1mm; }
+    .marks { font-weight: bold; white-space: nowrap; }
+    sup { line-height: 0; }
+  `;
+
+  const finalHtml = `<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Exam</title>
+<style>${baseStyle}</style>
+</head>
+<body>
+<div class="header">
+  <div class="exam-name">${inst}</div>
+  <div class="subject-class">${subjStr}${classStr}</div>
+  <div class="meta-row"><span>সময়: ${calc.timeStr}</span><span>পূর্ণমান: ${calc.totalMarks}</span></div>
+</div>
+<div style="column-count: 2; column-gap: 7mm; margin-top:10px;">
+${rawHtml}
+</div>
+</body>
+</html>`;
+
+  // Go back to create tab to view it
+  switchMainTab('create');
+  
+  // Set output
+  outputDocTabs.style.display='none';
+  generatedDocs.question = finalHtml;
+  currentDocView = 'question';
+  document.getElementById('firebaseStatus').style.display='none';
+  showOutput(finalHtml);
+};
+
+document.getElementById('tabQuestion') && document.getElementById('tabQuestion').addEventListener('click', ()=>switchDoc('question'));
+document.getElementById('tabAnswer') && document.getElementById('tabAnswer').addEventListener('click', ()=>switchDoc('answer'));
+</script>
+
+</body>
+</html>
